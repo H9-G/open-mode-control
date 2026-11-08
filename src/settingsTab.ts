@@ -3,6 +3,8 @@ import type OpenModeControlPlugin from "./main";
 import { LANGUAGES, MessageKey } from "./i18n";
 import { ModeChoice, MODE_CHOICES, RuleType, RULE_TYPES } from "./settings";
 
+const SUPPORT_URL = "https://buymeacoffee.com/imh9";
+
 const MODE_LABEL: Record<ModeChoice, MessageKey> = {
   none: "modeNone",
   reading: "modeReading",
@@ -49,6 +51,13 @@ export class OpenModeSettingTab extends PluginSettingTab {
     const typeOptions = Object.fromEntries(RULE_TYPES.map((r) => [r, t(TYPE_LABEL[r])]));
 
     return [
+      {
+        name: t("supportName"),
+        desc: t("supportDesc"),
+        render: (setting) => {
+          setting.addButton((b) => b.setButtonText("☕ Buy me a coffee").setCta().onClick(() => window.open(SUPPORT_URL)));
+        },
+      },
       {
         name: t("language"),
         desc: t("languageDesc"),

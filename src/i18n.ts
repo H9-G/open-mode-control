@@ -44,6 +44,8 @@ const en = {
   noActiveFile: "No note is open.",
   ruleAdded: "Exception added",
   cmdAddActive: "Add current note to exceptions",
+  supportName: "Support development",
+  supportDesc: "If this plugin is useful to you, you can buy me a coffee.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -79,6 +81,8 @@ const ja: Dict = {
   noActiveFile: "開いているノートがありません。",
   ruleAdded: "例外を追加しました",
   cmdAddActive: "開いているノートを例外に追加",
+  supportName: "開発を応援する",
+  supportDesc: "このプラグインが役に立ったら、コーヒーをおごってもらえるとうれしいです。",
 };
 
 const zhCN: Dict = {
@@ -111,6 +115,8 @@ const zhCN: Dict = {
   noActiveFile: "当前没有打开的笔记。",
   ruleAdded: "已添加例外",
   cmdAddActive: "将当前笔记添加到例外",
+  supportName: "支持开发",
+  supportDesc: "如果这个插件对你有帮助，欢迎请我喝杯咖啡。",
 };
 
 const zhTW: Dict = {
@@ -143,6 +149,8 @@ const zhTW: Dict = {
   noActiveFile: "目前沒有開啟的筆記。",
   ruleAdded: "已新增例外",
   cmdAddActive: "將目前的筆記加入例外",
+  supportName: "支持開發",
+  supportDesc: "如果這個外掛對你有幫助，歡迎請我喝杯咖啡。",
 };
 
 const ko: Dict = {
@@ -175,6 +183,8 @@ const ko: Dict = {
   noActiveFile: "열려 있는 노트가 없습니다.",
   ruleAdded: "예외를 추가했습니다",
   cmdAddActive: "현재 노트를 예외에 추가",
+  supportName: "개발 응원하기",
+  supportDesc: "이 플러그인이 도움이 되었다면 커피 한 잔 사 주세요.",
 };
 
 const es: Dict = {
@@ -207,6 +217,8 @@ const es: Dict = {
   noActiveFile: "No hay ninguna nota abierta.",
   ruleAdded: "Excepción añadida",
   cmdAddActive: "Añadir la nota actual a las excepciones",
+  supportName: "Apoya el desarrollo",
+  supportDesc: "Si este plugin te resulta útil, puedes invitarme a un café.",
 };
 
 const fr: Dict = {
@@ -239,6 +251,8 @@ const fr: Dict = {
   noActiveFile: "Aucune note n'est ouverte.",
   ruleAdded: "Exception ajoutée",
   cmdAddActive: "Ajouter la note actuelle aux exceptions",
+  supportName: "Soutenir le développement",
+  supportDesc: "Si ce plugin vous est utile, vous pouvez m'offrir un café.",
 };
 
 const de: Dict = {
@@ -271,6 +285,8 @@ const de: Dict = {
   noActiveFile: "Es ist keine Notiz geöffnet.",
   ruleAdded: "Ausnahme hinzugefügt",
   cmdAddActive: "Aktuelle Notiz zu den Ausnahmen hinzufügen",
+  supportName: "Entwicklung unterstützen",
+  supportDesc: "Wenn dir dieses Plugin hilft, kannst du mir einen Kaffee spendieren.",
 };
 
 const DICTS: Record<LangCode, Dict> = {
