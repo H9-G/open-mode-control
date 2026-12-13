@@ -77,6 +77,18 @@ const modeOf = (l: FakeLeaf) => l.state.mode as string;
     assert.equal(modeOf(d), "source", "must keep the saved mode after loading");
   });
 
+  await test("restored tab renamed while still unloaded keeps its mode when it loads", async () => {
+    const app = new FakeApp();
+    const d = app.workspace.addDeferredLeaf("D.md", { mode: "source", source: false });
+    const p: any = new (Plugin_ as any)(app, { id: "open-mode-control" });
+    p.__data = EN;
+    await p.onload();
+    app.workspace.renameFile(app, app.workspace.files.get("D.md")!, "E.md");
+    app.workspace.loadDeferred(d);
+    await wait(800);
+    assert.equal(modeOf(d), "source");
+  });
+
   // ---- the reported problem ----------------------------------------------
   await test("existing note opened in a new tab -> reading view", async () => {
     const { app } = await boot({ data: EN });
@@ -184,6 +196,33 @@ const modeOf = (l: FakeLeaf) => l.state.mode as string;
     const leaf = app.workspace.openFile(f);
     await tick();
     assert.equal(modeOf(leaf), "source");
+  });
+  await test("new note renamed after opening, then another tab opened -> stays in editing view", async () => {
+    const { app } = await boot({ data: { ...EN, newMode: "source", existingMode: "reading" } });
+    const f = makeFile("Untitled.md", 0);
+    app.vault.create(f);
+    const tab = app.workspace.openFile(f);
+    await wait(800);
+    assert.equal(modeOf(tab), "source");
+    f.stat.size = 120; // the user has typed something
+    app.workspace.renameFile(app, f, "My note.md");
+    await tick();
+    app.workspace.openFile(makeFile("Other.md", 50)); // open another tab
+    await wait(800);
+    assert.equal(modeOf(tab), "source", "the renamed note must not be switched to reading view");
+  });
+  await test("renaming a note does not undo a manual mode change", async () => {
+    const { app } = await boot({ data: EN });
+    const f = makeFile("A.md", 100);
+    const tab = app.workspace.openFile(f);
+    await wait(800);
+    assert.equal(modeOf(tab), "preview");
+    tab.state = { ...tab.state, mode: "source", source: false }; // user switches to editing
+    app.workspace.renameFile(app, f, "Folder/B.md");
+    app.workspace.emit("layout-change");
+    app.workspace.activate(tab);
+    await wait(800);
+    assert.equal(modeOf(tab), "source", "manual toggle must survive a rename");
   });
   await test("created note opened after the window counts as existing", async () => {
     const { app } = await boot({ data: { ...EN, newFileWindowSec: 1, treatEmptyAsNew: false } });

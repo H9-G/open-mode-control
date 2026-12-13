@@ -19,8 +19,13 @@ export default class OpenModeControlPlugin extends Plugin {
 
   /** Notes created during this session: path -> creation time (ms). */
   private fresh = new Map<string, number>();
-  /** The file each tab was last handled for. A tab is handled again only when its file changes. */
-  private handled = new WeakMap<WorkspaceLeaf, string>();
+  /**
+   * The file each tab was last handled for. A tab is handled again only when its file changes.
+   * The TFile object is kept (not its path): Obsidian keeps the same object when a note is renamed
+   * or moved, so a renamed note is not mistaken for a newly opened one. A path is stored only for a
+   * restored tab whose file could not be looked up.
+   */
+  private handled = new WeakMap<WorkspaceLeaf, TFile | string>();
   private timers = new Set<number>();
 
   t(key: MessageKey): string {
@@ -125,7 +130,9 @@ export default class OpenModeControlPlugin extends Plugin {
     this.app.workspace.iterateAllLeaves((leaf) => {
       const vs = leaf.getViewState();
       const file = (vs.state as { file?: string } | undefined)?.file;
-      if (vs.type === "markdown" && file) this.handled.set(leaf, file);
+      if (vs.type !== "markdown" || !file) return;
+      const found = this.app.vault.getAbstractFileByPath(file);
+      this.handled.set(leaf, found instanceof TFile ? found : file);
     });
   }
 
@@ -143,8 +150,9 @@ export default class OpenModeControlPlugin extends Plugin {
         return;
       }
       const file = view.file;
-      if (this.handled.get(leaf) === file.path) return;
-      this.handled.set(leaf, file.path);
+      const last = this.handled.get(leaf);
+      if (last === file || last === file.path) return;
+      this.handled.set(leaf, file);
       this.applyTo(leaf, file);
     });
   }
@@ -163,17 +171,18 @@ export default class OpenModeControlPlugin extends Plugin {
     const isNew = this.consumeNew(file);
     const { mode } = resolveMode(file.path, isNew, this.settings);
     if (mode === "none") return;
-    void this.enforce(leaf, file.path, mode, 0);
+    void this.enforce(leaf, file, mode, 0);
   }
 
   /**
    * Put the tab into the wanted mode, then check again after a short delay (see VERIFY_DELAYS_MS).
    * Attempt 0 and 1 use the view's own setState; the last attempt falls back to a full setViewState.
    */
-  private async enforce(leaf: WorkspaceLeaf, path: string, mode: ChosenMode, attempt: number): Promise<void> {
+  private async enforce(leaf: WorkspaceLeaf, file: TFile, mode: ChosenMode, attempt: number): Promise<void> {
     const view = leaf.view;
     // The tab moved on to another note in the meantime: not ours to touch any more.
-    if (!(view instanceof MarkdownView) || view.file?.path !== path) return;
+    // (Compared by object, so a rename right after opening does not stop the check.)
+    if (!(view instanceof MarkdownView) || view.file !== file) return;
 
     const current = view.getState() as { mode?: string; source?: boolean };
     if (!stateAlreadyMatches(current, mode)) {
@@ -193,7 +202,7 @@ export default class OpenModeControlPlugin extends Plugin {
     if (delay === undefined) return;
     const id = window.setTimeout(() => {
       this.timers.delete(id);
-      void this.enforce(leaf, path, mode, attempt + 1);
+      void this.enforce(leaf, file, mode, attempt + 1);
     }, delay);
     this.timers.add(id);
   }

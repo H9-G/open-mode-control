@@ -85,6 +85,10 @@ export class Setting {}
 
 class FakeVault {
   handlers = new Map<string, Handler[]>();
+  constructor(private ws: { files: Map<string, FakeFile> }) {}
+  getAbstractFileByPath(path: string) {
+    return this.ws.files.get(path) ?? null;
+  }
   on(name: string, cb: Handler) {
     (this.handlers.get(name) ?? this.handlers.set(name, []).get(name)!).push(cb);
     return {};
@@ -172,6 +176,18 @@ class FakeWorkspace {
     this.leaves.push(leaf);
     return leaf;
   }
+  /**
+   * Rename a file like Obsidian does: the same TFile object gets the new path,
+   * tabs showing it follow along, and the vault fires "rename".
+   */
+  renameFile(app: FakeApp, file: FakeFile, newPath: string) {
+    const old = file.path;
+    file.path = newPath;
+    this.files.delete(old);
+    this.files.set(newPath, file);
+    for (const l of this.leaves) if (l.state.file === old) l.state = { ...l.state, file: newPath };
+    app.vault.rename(file, old);
+  }
   /** Open a file in a brand-new tab, like Ctrl+click. */
   openFile(file: FakeFile, initialState: any = {}) {
     this.files.set(file.path, file);
@@ -221,6 +237,6 @@ class FakeWorkspace {
 }
 
 export class FakeApp {
-  vault = new FakeVault();
   workspace = new FakeWorkspace();
+  vault = new FakeVault(this.workspace);
 }
