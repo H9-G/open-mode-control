@@ -271,6 +271,24 @@ const modeOf = (l: FakeLeaf) => l.state.mode as string;
   });
 
   // ---- settings tab (declarative definitions) -------------------------------
+  for (const loadFirst of [true, false]) {
+    await test(`restored tab whose file was not found at start-up keeps its mode when renamed ${loadFirst ? "after" : "before"} it loads`, async () => {
+      const app: any = new FakeApp();
+      const tab = app.workspace.addDeferredLeaf("D.md", { mode: "source", source: false });
+      const f = app.workspace.files.get("D.md");
+      app.workspace.files.delete("D.md");
+      const p: any = new (Plugin_ as any)(app, { id: "open-mode-control" });
+      p.__data = { ...EN, existingMode: "reading" };
+      await p.onload();
+      app.workspace.files.set("D.md", f);
+      if (loadFirst) app.workspace.loadDeferred(tab);
+      app.workspace.renameFile(app, f, "E.md");
+      if (!loadFirst) app.workspace.loadDeferred(tab);
+      app.workspace.openFile(makeFile("other.md", 50));
+      await new Promise((r) => setTimeout(r, 50));
+      assert.equal(tab.state.mode, "source");
+    });
+  }
   await test("settings tab: controls read and write the plugin settings and save", async () => {
     const { app, p } = await boot({ data: EN });
     const tab: any = new OpenModeSettingTab(app as any, p);

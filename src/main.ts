@@ -64,6 +64,10 @@ export default class OpenModeControlPlugin extends Plugin {
             this.fresh.delete(oldPath);
             this.fresh.set(file.path, created);
           }
+          // A restored tab whose file was not found at start-up is known by its path only.
+          this.app.workspace.iterateAllLeaves((leaf) => {
+            if (file instanceof TFile && this.handled.get(leaf) === oldPath) this.handled.set(leaf, file);
+          });
         })
       );
       this.registerEvent(this.app.vault.on("delete", (file) => this.fresh.delete(file.path)));
@@ -151,8 +155,9 @@ export default class OpenModeControlPlugin extends Plugin {
       }
       const file = view.file;
       const last = this.handled.get(leaf);
-      if (last === file || last === file.path) return;
+      if (last === file) return;
       this.handled.set(leaf, file);
+      if (last === file.path) return; // a restored tab whose file was not found at start-up
       this.applyTo(leaf, file);
     });
   }
